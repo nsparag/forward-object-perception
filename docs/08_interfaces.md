@@ -94,3 +94,31 @@ The coordinate origin shall be the top-left corner of the image.
 Bounding boxes passed through FOP internal interfaces shall use this
 common representation regardless of the representation used by the
 dataset or detection model.
+
+
+## Multi-Object Tracker Interface
+
+### Input
+
+The tracker shall receive:
+
+- A list of Detection objects.
+- The timestamp of the current camera frame.
+
+### Output
+
+The tracker shall return:
+
+- A list of TrackedObject objects.
+
+### Expected Interface
+
+Tracker.update(detections, timestamp) -> list[TrackedObject]
+
+### Behavioral Constraints
+
+- Track identifiers shall be unique within a sequence.
+- Existing track identifiers shall be preserved when association succeeds.
+- Track lifecycle shall follow the defined TrackState model.
+- Tracker state shall be reset when a new sequence begins.
+- The tracker shall not access KITTI ground-truth annotations.
