@@ -70,3 +70,16 @@ Purpose:
 - Frames from the same sequence shall not appear in both groups.
 - Validation sequences shall not be used for parameter tuning.
 - The split shall remain fixed for reproducible comparisons.
+
+### Verified Dataset Statistics
+
+| Dataset | Sequences | Frames |
+|---|---|---:|
+| Development | 0000-0014 | 5043 |
+| Validation | 0015-0020 | 2965 |
+| Total | 21 | 8008 |
+
+The frame counts were verified using the KITTI dataset adapter.
+
+The split is fixed at sequence level to prevent frames from
+the same driving sequence appearing in both groups.
