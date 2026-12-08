@@ -50,3 +50,20 @@ def test_kitti_frame_index_out_of_range():
     # The first invalid positive index is equal to the frame count.
     with pytest.raises(IndexError):
         adapter.get_frame(len(adapter))
+
+def test_kitti_negative_frame_index():
+    """
+    Verify that negative frame indices are rejected.
+
+    A frame index must be a non-negative integer.
+    """
+
+    import pytest
+
+    adapter = KittiAdapter(
+        dataset_root="/home/paragn2/DataSets/kitti",
+        sequence="0000",
+    )
+
+    with pytest.raises(IndexError):
+        adapter.get_frame(-1)

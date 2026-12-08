@@ -84,6 +84,12 @@ class KittiAdapter:
             IndexError:
                 If the requested frame index is outside the sequence.
         """
+        # Validate the requested frame index.
+        if index < 0 or index >= len(self.image_paths):
+            raise IndexError(
+                f"Frame index {index} is outside the valid range "
+                f"[0, {len(self.image_paths) - 1}]"
+            )
 
         # Resolve the image corresponding to the requested index.
         image_path = self.image_paths[index]
