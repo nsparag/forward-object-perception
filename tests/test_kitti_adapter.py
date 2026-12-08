@@ -33,3 +33,20 @@ def test_kitti_frame_loading():
 
     # Verify the sequence contains images.
     assert len(adapter) > 0
+
+def test_kitti_frame_index_out_of_range():
+    """
+    Verify that requesting a frame beyond the sequence
+    raises an IndexError.
+    """
+
+    import pytest
+
+    adapter = KittiAdapter(
+        dataset_root="/home/paragn2/DataSets/kitti",
+        sequence="0000",
+    )
+
+    # The first invalid positive index is equal to the frame count.
+    with pytest.raises(IndexError):
+        adapter.get_frame(len(adapter))
