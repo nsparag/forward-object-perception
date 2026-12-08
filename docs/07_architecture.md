@@ -94,3 +94,26 @@ The tracker shall use the standard Detection and
 TrackedObject interfaces.
 
 The tracker shall not access KITTI ground truth.
+
+### Kalman Filter State Model
+
+The baseline tracker shall use an 8-dimensional
+constant-velocity bounding-box state:
+
+x = [cx, cy, w, h, vx, vy, vw, vh]
+
+Where:
+- cx, cy: Bounding-box center coordinates
+- w, h: Bounding-box width and height
+- vx, vy: Center velocity
+- vw, vh: Width and height change rates
+
+The measurement vector shall be:
+
+z = [cx, cy, w, h]
+
+The filter shall use frame timestamps to calculate
+the prediction interval (dt).
+
+All position and size values are expressed in image pixels.
+Velocity terms are expressed in pixels per second.
