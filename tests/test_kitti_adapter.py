@@ -83,3 +83,27 @@ def test_kitti_sequential_frames():
 
     # KITTI adapter uses nominal 10 FPS timestamps.
     assert frame1.timestamp - frame0.timestamp == pytest.approx(0.1)
+
+def test_kitti_complete_sequence():
+    """
+    Verify that every frame in KITTI sequence 0000
+    can be loaded successfully.
+
+    This is a dataset integration test.
+    """
+
+    adapter = KittiAdapter(
+        dataset_root="/home/paragn2/DataSets/kitti",
+        sequence="0000",
+    )
+
+    assert len(adapter) == 154
+
+    for index in range(len(adapter)):
+        frame = adapter.get_frame(index)
+
+        # Verify frame ordering and image validity.
+        assert frame.frame_id == index
+        assert frame.image.size > 0
+        assert frame.width > 0
+        assert frame.height > 0
