@@ -19,3 +19,6 @@ bus.jpg
 
 # Pytest cache
 .pytest_cache/
+
+# Generated tracking evaluation results
+results/

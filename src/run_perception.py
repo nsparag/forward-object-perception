@@ -27,7 +27,7 @@ Design Constraints:
 from src.dataset.kitti_adapter import KittiAdapter
 from src.detector.yolo_detector import YoloDetector
 from src.tracker.multi_object_tracker import MultiObjectTracker
-
+from src.evaluation.kitti_tracking_writer import KittiTrackingWriter
 
 def run_perception(
     dataset_root: str,
@@ -53,6 +53,11 @@ def run_perception(
 
     # Begin each sequence with a clean tracking state.
     tracker.reset()
+    # Store tracking results for KITTI evaluation.
+    writer = KittiTrackingWriter(
+        output_dir="results/tracking",
+        sequence=sequence,
+    )
 
     num_frames = min(max_frames, len(adapter))
 
@@ -67,6 +72,8 @@ def run_perception(
             detections=detections,
             timestamp=frame.timestamp,
         )
+        # Export confirmed tracks in KITTI format.
+        writer.write_frame(frame.frame_id, tracks)
 
         print(
             f"Frame {frame.frame_id:06d}: "
@@ -81,6 +88,8 @@ def run_perception(
                 f"Confidence={track.confidence:.3f}, "
                 f"BBox={track.bbox}"
             )
+    # Flush and close the KITTI result file.
+    writer.close()
 
 
 if __name__ == "__main__":
