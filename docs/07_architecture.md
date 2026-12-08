@@ -60,3 +60,37 @@ For v1.0, a KITTI adapter shall:
 - Convert images into the standard CameraFrame interface.
 
 Dataset-specific logic shall remain outside the core perception feature.
+
+## Baseline Multi-Object Tracker
+
+### Objective
+
+Maintain persistent identities for multiple detected
+road users across consecutive camera frames.
+
+### Tracking Approach
+
+The initial tracker shall use:
+
+- Kalman filtering for bounding-box motion prediction.
+- Intersection over Union (IoU) for association similarity.
+- Hungarian assignment for one-to-one data association.
+- Track lifecycle management for initialization,
+  confirmation, temporary loss, and termination.
+
+### Processing Sequence
+
+1. Predict existing track states.
+2. Associate current detections with predicted tracks.
+3. Update matched tracks.
+4. Create tentative tracks for unmatched detections.
+5. Handle unmatched existing tracks.
+6. Apply track lifecycle transitions.
+7. Publish tracked objects.
+
+### Design Constraint
+
+The tracker shall use the standard Detection and
+TrackedObject interfaces.
+
+The tracker shall not access KITTI ground truth.
