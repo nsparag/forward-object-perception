@@ -34,7 +34,8 @@ Constraints:
 from src.interfaces.detection import Detection
 from src.interfaces.tracked_object import TrackState
 from src.tracker.kalman_filter import BoundingBoxKalmanFilter
-
+from src.tracker.data_association import associate_detections
+from src.interfaces.tracked_object import TrackedObject
 
 class Track:
     """
@@ -170,3 +171,132 @@ class Track:
         """
 
         return self.missed_frames > max_missed_frames
+    def get_bbox(self) -> tuple[float, float, float, float]:
+
+        """
+
+        Convert the Kalman state into an image-space bounding box.
+
+
+
+        Returns:
+
+            Bounding box in (xmin, ymin, xmax, ymax) format.
+
+
+
+        Note:
+
+            Width and height are constrained to non-negative values.
+
+        """
+
+
+
+        cx, cy, w, h = self.kf.x[:4]
+
+
+
+        # Prevent invalid negative dimensions.
+
+        w = max(0.0, w)
+
+        h = max(0.0, h)
+
+
+
+        return (
+
+            float(cx - w / 2.0),
+
+            float(cy - h / 2.0),
+
+            float(cx + w / 2.0),
+
+            float(cy + h / 2.0),
+
+        )
+
+
+
+class MultiObjectTracker:
+    """
+    Manages multiple object tracks across camera frames.
+
+    Responsibilities:
+        - Maintain active tracks.
+        - Assign unique track identifiers.
+        - Configure association and lifecycle thresholds.
+        - Reset tracking state between sequences.
+    """
+
+    def __init__(
+        self,
+        min_hits: int = 3,
+        max_missed_frames: int = 5,
+        iou_threshold: float = 0.3,
+    ):
+        """
+        Initialize the multi-object tracker.
+
+        Args:
+            min_hits: Observations required to confirm a track.
+            max_missed_frames: Maximum tolerated missed frames.
+            iou_threshold: Minimum IoU for data association.
+        """
+
+        if min_hits < 1:
+            raise ValueError("min_hits must be at least 1")
+
+        if max_missed_frames < 0:
+            raise ValueError("max_missed_frames must be non-negative")
+
+        if not 0.0 <= iou_threshold <= 1.0:
+            raise ValueError("iou_threshold must be between 0 and 1")
+
+        self.min_hits = min_hits
+        self.max_missed_frames = max_missed_frames
+        self.iou_threshold = iou_threshold
+
+        # Active internal tracks.
+        self.tracks: list[Track] = []
+
+        # Track IDs are unique within a sequence.
+        self.next_track_id = 1
+
+        # Timestamp of the previously processed frame.
+        self.last_timestamp: float | None = None
+
+    def reset(self) -> None:
+        """
+        Reset tracker state before processing a new sequence.
+        """
+
+        self.tracks.clear()
+        self.next_track_id = 1
+        self.last_timestamp = None
+
+    def _create_track(self, detection: Detection) -> Track:
+        """
+        Create and register a new tentative track.
+
+        Args:
+            detection: Detection used to initialize the track.
+
+        Returns:
+            Newly created Track with a unique identifier.
+        """
+
+        # Allocate the next available track identifier.
+        track = Track(
+            track_id=self.next_track_id,
+            detection=detection,
+        )
+
+        # Register the track with the manager.
+        self.tracks.append(track)
+
+        # Reserve the next identifier.
+        self.next_track_id += 1
+
+        return track

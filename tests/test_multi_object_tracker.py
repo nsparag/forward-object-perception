@@ -11,6 +11,7 @@ import numpy as np
 from src.interfaces.detection import Detection
 from src.interfaces.tracked_object import TrackState
 from src.tracker.multi_object_tracker import Track
+from src.tracker.multi_object_tracker import MultiObjectTracker
 
 
 def test_track_initialization():
@@ -234,3 +235,109 @@ def test_track_termination():
 
     assert track.missed_frames == 6
     assert track.should_terminate(max_missed_frames=5) is True
+
+def test_tracker_manager_initialization_and_reset():
+    """
+    Verify manager configuration, initialization,
+    and sequence-level reset behavior.
+    """
+
+    tracker = MultiObjectTracker(
+        min_hits=3,
+        max_missed_frames=5,
+        iou_threshold=0.3,
+    )
+
+    # Verify initial configuration and state.
+    assert tracker.min_hits == 3
+    assert tracker.max_missed_frames == 5
+    assert tracker.iou_threshold == 0.3
+    assert tracker.tracks == []
+    assert tracker.next_track_id == 1
+    assert tracker.last_timestamp is None
+
+    # Simulate an existing track and processed frame.
+    detection = Detection(
+        object_class="CAR",
+        confidence=0.95,
+        bbox=(100.0, 50.0, 200.0, 150.0),
+    )
+
+    tracker.tracks.append(Track(1, detection))
+    tracker.next_track_id = 2
+    tracker.last_timestamp = 0.1
+
+    # Reset before processing a new sequence.
+    tracker.reset()
+
+    assert tracker.tracks == []
+    assert tracker.next_track_id == 1
+    assert tracker.last_timestamp is None
+
+
+def test_tracker_unique_track_ids():
+    """
+    Verify that the tracker manager assigns unique,
+    sequential IDs to newly created tracks.
+    """
+
+    tracker = MultiObjectTracker()
+
+    detection1 = Detection(
+        object_class="CAR",
+        confidence=0.95,
+        bbox=(100.0, 50.0, 200.0, 150.0),
+    )
+
+    detection2 = Detection(
+        object_class="PEDESTRIAN",
+        confidence=0.90,
+        bbox=(300.0, 100.0, 350.0, 200.0),
+    )
+
+    track1 = tracker._create_track(detection1)
+    track2 = tracker._create_track(detection2)
+
+    # Verify unique, sequential identifiers.
+    assert track1.track_id == 1
+    assert track2.track_id == 2
+
+    # Verify both tracks are registered.
+    assert len(tracker.tracks) == 2
+    assert tracker.next_track_id == 3
+
+    # Newly created tracks must be tentative.
+    assert track1.state == TrackState.TENTATIVE
+    assert track2.state == TrackState.TENTATIVE
+
+def test_track_bounding_box_conversion():
+    """
+    Verify conversion from Kalman state representation
+    to the standard bounding-box format.
+    """
+
+    detection = Detection(
+        object_class="CAR",
+        confidence=0.95,
+        bbox=(100.0, 50.0, 200.0, 150.0),
+    )
+
+    track = Track(track_id=1, detection=detection)
+
+    # Initial bounding box should match the detection.
+    np.testing.assert_allclose(
+        track.get_bbox(),
+        detection.bbox,
+    )
+
+    # Simulate horizontal motion at 20 pixels per second.
+    track.kf.x[4] = 20.0
+    track.predict(dt=0.1)
+
+    # Bounding box should move 2 pixels to the right.
+    expected_bbox = (102.0, 50.0, 202.0, 150.0)
+
+    np.testing.assert_allclose(
+        track.get_bbox(),
+        expected_bbox,
+    )
