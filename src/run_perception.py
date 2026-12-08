@@ -1,0 +1,91 @@
+"""
+Feature: FOP-001
+Module: Forward Object Perception Runner
+
+Purpose:
+    Execute the complete forward-object perception pipeline
+    on sequential camera frames.
+
+Pipeline:
+    KITTI Camera Images
+        -> CameraFrame
+        -> YOLO11n Detector
+        -> MultiObjectTracker
+        -> TrackedObject List
+
+Responsibilities:
+    - Read sequential camera frames.
+    - Run object detection.
+    - Update the multi-object tracker.
+    - Produce tracked objects with persistent identities.
+
+Design Constraints:
+    - KITTI ground truth must not enter the perception pipeline.
+    - Detector and tracker implementations remain independent.
+    - Tracker state must reset between sequences.
+"""
+from src.dataset.kitti_adapter import KittiAdapter
+from src.detector.yolo_detector import YoloDetector
+from src.tracker.multi_object_tracker import MultiObjectTracker
+
+
+def run_perception(
+    dataset_root: str,
+    sequence: str,
+    max_frames: int = 10,
+) -> None:
+    """
+    Execute forward-object perception on a KITTI sequence.
+
+    Args:
+        dataset_root: Root directory of the KITTI dataset.
+        sequence: KITTI sequence identifier.
+        max_frames: Maximum number of frames to process.
+
+    Note:
+        This is an initial integration runner.
+        Tracking accuracy is not evaluated here.
+    """
+
+    adapter = KittiAdapter(dataset_root, sequence)
+    detector = YoloDetector()
+    tracker = MultiObjectTracker()
+
+    # Begin each sequence with a clean tracking state.
+    tracker.reset()
+
+    num_frames = min(max_frames, len(adapter))
+
+    for index in range(num_frames):
+        frame = adapter.get_frame(index)
+
+        # Detect supported road users.
+        detections = detector.detect(frame)
+
+        # Update tracks using current detections and timestamp.
+        tracks = tracker.update(
+            detections=detections,
+            timestamp=frame.timestamp,
+        )
+
+        print(
+            f"Frame {frame.frame_id:06d}: "
+            f"Detections={len(detections)}, "
+            f"Confirmed Tracks={len(tracks)}"
+        )
+
+        for track in tracks:
+            print(
+                f"  ID={track.track_id}, "
+                f"Class={track.object_class}, "
+                f"Confidence={track.confidence:.3f}, "
+                f"BBox={track.bbox}"
+            )
+
+
+if __name__ == "__main__":
+    run_perception(
+        dataset_root="/home/paragn2/DataSets/kitti",
+        sequence="0000",
+        max_frames=10,
+    )
