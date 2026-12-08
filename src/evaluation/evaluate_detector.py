@@ -90,7 +90,27 @@ def evaluate_sequence(dataset_root: str, sequence: str) -> None:
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Evaluate FOP-001 detector on KITTI"
+    )
+
+    parser.add_argument(
+        "--dataset-root",
+        required=True,
+        help="Path to KITTI dataset root",
+    )
+
+    parser.add_argument(
+        "--sequence",
+        required=True,
+        help="KITTI sequence identifier, e.g. 0000",
+    )
+
+    args = parser.parse_args()
+
     evaluate_sequence(
-        dataset_root="/home/paragn2/DataSets/kitti",
-        sequence="0000",
+        dataset_root=args.dataset_root,
+        sequence=args.sequence,
     )
