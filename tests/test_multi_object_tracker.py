@@ -341,3 +341,159 @@ def test_track_bounding_box_conversion():
         track.get_bbox(),
         expected_bbox,
     )
+
+def test_tracker_persistent_identity():
+    """
+    Verify that the same moving car retains its track ID
+    across consecutive frames.
+    """
+
+    tracker = MultiObjectTracker(min_hits=3)
+
+    track_ids = []
+
+    for frame_id in range(5):
+        detection = Detection(
+            object_class="CAR",
+            confidence=0.95,
+            bbox=(
+                100.0 + frame_id * 2,
+                50.0,
+                200.0 + frame_id * 2,
+                150.0,
+            ),
+        )
+
+        tracks = tracker.update(
+            detections=[detection],
+            timestamp=frame_id * 0.1,
+        )
+
+        # A track becomes publishable after 3 observations.
+        if frame_id >= 2:
+            assert len(tracks) == 1
+            assert tracks[0].state == TrackState.CONFIRMED
+            track_ids.append(tracks[0].track_id)
+
+    # Verify identity persistence across frames.
+    assert track_ids == [1, 1, 1]
+
+def test_tracker_multiple_objects():
+    """
+    Verify that two moving objects maintain separate,
+    persistent identities across consecutive frames.
+    """
+
+    tracker = MultiObjectTracker(min_hits=3)
+
+    for frame_id in range(5):
+        detections = [
+            Detection(
+                object_class="CAR",
+                confidence=0.95,
+                bbox=(
+                    100.0 + frame_id * 2,
+                    50.0,
+                    200.0 + frame_id * 2,
+                    150.0,
+                ),
+            ),
+            Detection(
+                object_class="PEDESTRIAN",
+                confidence=0.90,
+                bbox=(
+                    300.0 - frame_id,
+                    100.0,
+                    350.0 - frame_id,
+                    200.0,
+                ),
+            ),
+        ]
+
+        tracks = tracker.update(
+            detections=detections,
+            timestamp=frame_id * 0.1,
+        )
+
+        if frame_id >= 2:
+            assert len(tracks) == 2
+
+            ids = {track.object_class: track.track_id for track in tracks}
+
+            assert ids["CAR"] == 1
+            assert ids["PEDESTRIAN"] == 2
+
+def test_tracker_temporary_loss_and_recovery():
+    """
+    Verify that a confirmed track retains its identity
+    after one missed detection and subsequent recovery.
+    """
+
+    tracker = MultiObjectTracker(
+        min_hits=3,
+        max_missed_frames=5,
+    )
+
+    detection = Detection(
+        object_class="CAR",
+        confidence=0.95,
+        bbox=(100.0, 50.0, 200.0, 150.0),
+    )
+
+    # Confirm the track over three frames.
+    for i in range(3):
+        tracks = tracker.update([detection], i * 0.1)
+
+    assert len(tracks) == 1
+    original_id = tracks[0].track_id
+
+    # Object is temporarily not detected.
+    tracks = tracker.update([], 0.3)
+
+    assert tracks == []
+    assert len(tracker.tracks) == 1
+    assert tracker.tracks[0].state == TrackState.LOST
+
+    # Object reappears.
+    tracks = tracker.update([detection], 0.4)
+
+    assert len(tracks) == 1
+    assert tracks[0].track_id == original_id
+    assert tracks[0].state == TrackState.CONFIRMED
+
+def test_tracker_track_termination():
+    """
+    Verify that the tracker manager removes a track
+    after exceeding the configured missed-frame limit.
+    """
+
+    tracker = MultiObjectTracker(
+        min_hits=3,
+        max_missed_frames=2,
+    )
+
+    detection = Detection(
+        object_class="CAR",
+        confidence=0.95,
+        bbox=(100.0, 50.0, 200.0, 150.0),
+    )
+
+    # Confirm the track.
+    for i in range(3):
+        tracks = tracker.update([detection], i * 0.1)
+
+    assert len(tracks) == 1
+    original_id = tracks[0].track_id
+
+    # Two missed frames are tolerated.
+    tracker.update([], 0.3)
+    tracker.update([], 0.4)
+
+    assert len(tracker.tracks) == 1
+    assert tracker.tracks[0].track_id == original_id
+
+    # Third missed frame triggers termination.
+    tracks = tracker.update([], 0.5)
+
+    assert tracks == []
+    assert tracker.tracks == []

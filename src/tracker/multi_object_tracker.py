@@ -31,6 +31,8 @@ Constraints:
     - Tracker state must reset between sequences.
 """
 
+import numpy as np
+
 from src.interfaces.detection import Detection
 from src.interfaces.tracked_object import TrackState
 from src.tracker.kalman_filter import BoundingBoxKalmanFilter
@@ -300,3 +302,98 @@ class MultiObjectTracker:
         self.next_track_id += 1
 
         return track
+
+    def update(
+        self,
+        detections: list[Detection],
+        timestamp: float,
+    ) -> list[TrackedObject]:
+        """
+        Process detections from one camera frame.
+
+        Args:
+            detections: Current-frame object detections.
+            timestamp: Current frame timestamp in seconds.
+
+        Returns:
+            List of confirmed tracked objects.
+
+        Processing:
+            1. Predict existing tracks.
+            2. Associate detections with predicted tracks.
+            3. Update matched tracks.
+            4. Handle unmatched tracks.
+            5. Initialize new tracks.
+            6. Remove expired tracks.
+            7. Publish confirmed tracks.
+        """
+
+        # Validate chronological frame processing.
+        if not np.isfinite(timestamp):
+            raise ValueError("Timestamp must be finite")
+
+        if self.last_timestamp is not None:
+            dt = timestamp - self.last_timestamp
+
+            if dt <= 0.0:
+                raise ValueError("Timestamps must increase")
+
+            # Predict all existing tracks.
+            for track in self.tracks:
+                track.predict(dt)
+
+        self.last_timestamp = timestamp
+
+        # Prepare predicted boxes for association.
+        track_boxes = [track.get_bbox() for track in self.tracks]
+        track_classes = [track.object_class for track in self.tracks]
+
+        matches, unmatched_tracks, unmatched_detections = (
+            associate_detections(
+                track_boxes,
+                track_classes,
+                detections,
+                self.iou_threshold,
+            )
+        )
+
+        # Update tracks associated with current detections.
+        for track_idx, det_idx in matches:
+            track = self.tracks[track_idx]
+            track.update(detections[det_idx])
+            track.confirm(self.min_hits)
+
+        # Record missed detections.
+        for track_idx in unmatched_tracks:
+            self.tracks[track_idx].mark_missed()
+
+        # Remove tracks exceeding their missed-frame limit.
+        self.tracks = [
+            track for track in self.tracks
+            if not track.should_terminate(self.max_missed_frames)
+        ]
+
+        # Create tracks for detections without associations.
+        for det_idx in unmatched_detections:
+            track = self._create_track(detections[det_idx])
+            track.confirm(self.min_hits)
+
+        # Publish only confirmed tracks.
+        outputs = []
+
+        for track in self.tracks:
+            if track.state != TrackState.CONFIRMED:
+                continue
+
+            outputs.append(
+                TrackedObject(
+                    track_id=track.track_id,
+                    object_class=track.object_class,
+                    bbox=track.get_bbox(),
+                    confidence=track.confidence,
+                    state=track.state,
+                    age=track.age,
+                )
+            )
+
+        return outputs
