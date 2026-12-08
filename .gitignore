@@ -16,3 +16,6 @@ runs/
 
 # Downloaded test images
 bus.jpg
+
+# Pytest cache
+.pytest_cache/
