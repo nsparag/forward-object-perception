@@ -156,3 +156,51 @@ reported detection accuracy.
 
 Current TP, FP and FN results are preliminary diagnostics
 and shall not be reported as official KITTI benchmark scores.
+
+## KITTI Tracking Evaluation Preprocessing
+
+Reference:
+TrackEval - Kitti2DBox.get_preprocessed_seq_data()
+
+### Evaluated Classes
+
+- Car
+- Pedestrian
+
+### Distractor Classes
+
+- Van for Car evaluation
+- Person_sitting for Pedestrian evaluation
+
+### Ground Truth Eligibility
+
+Ground-truth objects are excluded when:
+
+- Occlusion level > 2
+- Truncation level > 0
+- Object belongs to a distractor class
+
+### Prediction Filtering
+
+The evaluator removes:
+
+- Predictions matched to distractor ground truth
+- Predictions matched to ineligible ground truth
+- Unmatched predictions with height <= 25 pixels
+- Unmatched predictions overlapping more than 50% of
+  their area with a DontCare region
+
+### Association
+
+- Hungarian assignment
+- Bounding-box IoU threshold: 0.5
+- Separate evaluation for Car and Pedestrian
+
+### Engineering Decision
+
+The official TrackEval implementation will be the reference
+for KITTI tracking evaluation.
+
+The project's simplified detection matcher will remain
+a diagnostic utility and will not be used to claim official
+KITTI benchmark performance.
