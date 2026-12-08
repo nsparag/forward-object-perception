@@ -23,6 +23,31 @@ from src.dataset.kitti_labels import KittiLabels
 from src.detector.yolo_detector import YoloDetector
 from src.evaluation.detection_matching import match_detections
 
+def calculate_precision_recall(
+    tp: int,
+    fp: int,
+    fn: int,
+) -> tuple[float, float]:
+    """
+    Calculate detection precision and recall.
+
+    Args:
+        tp: Number of true positives.
+        fp: Number of false positives.
+        fn: Number of false negatives.
+
+    Returns:
+        Tuple containing (precision, recall).
+
+    Zero denominators produce 0.0.
+    """
+
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+
+    return precision, recall
+
+
 
 def evaluate_sequence(dataset_root: str, sequence: str) -> None:
     """Evaluate the detector across one complete KITTI sequence."""
@@ -47,18 +72,11 @@ def evaluate_sequence(dataset_root: str, sequence: str) -> None:
         total_fp += fp
         total_fn += fn
 
-    # Avoid division by zero when no predictions or GT exist.
-    precision_denominator = total_tp + total_fp
-    recall_denominator = total_tp + total_fn
-
-    precision = (
-        total_tp / precision_denominator
-        if precision_denominator > 0 else 0.0
-    )
-
-    recall = (
-        total_tp / recall_denominator
-        if recall_denominator > 0 else 0.0
+        # Calculate metrics using the verified utility function.
+    precision, recall = calculate_precision_recall(
+        total_tp,
+        total_fp,
+        total_fn,
     )
 
     print(f"Sequence: {sequence}")
