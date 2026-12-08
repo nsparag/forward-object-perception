@@ -7,3 +7,12 @@ __pycache__/
 
 # Local environment files
 .env
+
+# Model weights
+*.pt
+
+# Generated inference results
+runs/
+
+# Downloaded test images
+bus.jpg
