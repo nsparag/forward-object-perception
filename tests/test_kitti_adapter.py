@@ -10,7 +10,7 @@ Purpose:
 """
 
 from src.dataset.kitti_adapter import KittiAdapter
-
+import pytest
 
 def test_kitti_frame_loading():
     """Verify loading and conversion of the first KITTI frame."""
@@ -40,8 +40,6 @@ def test_kitti_frame_index_out_of_range():
     raises an IndexError.
     """
 
-    import pytest
-
     adapter = KittiAdapter(
         dataset_root="/home/paragn2/DataSets/kitti",
         sequence="0000",
@@ -58,8 +56,6 @@ def test_kitti_negative_frame_index():
     A frame index must be a non-negative integer.
     """
 
-    import pytest
-
     adapter = KittiAdapter(
         dataset_root="/home/paragn2/DataSets/kitti",
         sequence="0000",
@@ -67,3 +63,23 @@ def test_kitti_negative_frame_index():
 
     with pytest.raises(IndexError):
         adapter.get_frame(-1)
+
+def test_kitti_sequential_frames():
+    """
+    Verify that consecutive KITTI frames are returned
+    in chronological order with consistent timestamps.
+    """
+
+    adapter = KittiAdapter(
+        dataset_root="/home/paragn2/DataSets/kitti",
+        sequence="0000",
+    )
+
+    frame0 = adapter.get_frame(0)
+    frame1 = adapter.get_frame(1)
+
+    # Frame identifiers must increase sequentially.
+    assert frame1.frame_id == frame0.frame_id + 1
+
+    # KITTI adapter uses nominal 10 FPS timestamps.
+    assert frame1.timestamp - frame0.timestamp == pytest.approx(0.1)
