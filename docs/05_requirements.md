@@ -74,3 +74,13 @@ defined reference hardware.
 
 The achieved throughput shall be measured and reported during
 performance verification.
+
+### FOP-PR-002: Processing Latency
+
+The Forward Object Perception feature shall target a P95
+end-to-end processing latency of less than 100 ms per camera frame
+on the defined reference hardware.
+
+The mean and P95 processing latency shall be measured and reported
+during performance verification.
+
