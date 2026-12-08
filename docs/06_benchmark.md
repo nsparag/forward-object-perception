@@ -83,3 +83,76 @@ The frame counts were verified using the KITTI dataset adapter.
 
 The split is fixed at sequence level to prevent frames from
 the same driving sequence appearing in both groups.
+
+## Detection Evaluation Protocol
+
+### Objective
+
+Evaluate the YOLO11n baseline detector against KITTI
+ground-truth annotations.
+
+### Evaluation Classes
+
+- CAR
+- PEDESTRIAN
+
+### Bounding Box Matching
+
+Predicted and ground-truth bounding boxes shall be compared
+using Intersection over Union (IoU).
+
+An initial IoU threshold of 0.5 shall be used for matching.
+
+### Evaluation Metrics
+
+- Precision
+- Recall
+- Average Precision (AP) per class
+
+### Evaluation Rules
+
+- Each ground-truth object may match at most one prediction.
+- Matching shall be performed within the same object class.
+- Unmatched predictions shall be counted as false positives.
+- Unmatched eligible ground-truth objects shall be counted
+  as false negatives.
+- KITTI ignore regions and class-specific evaluation rules
+  shall be handled explicitly before reporting benchmark results.
+
+### Evaluation Status
+
+Protocol definition in progress.
+
+Results shall not be presented as official KITTI benchmark
+scores until the official evaluation rules are implemented.
+
+## Evaluation Class Handling
+
+### Status
+
+Pending implementation.
+
+### Observed Issue
+
+During initial evaluation of KITTI sequence 0000, frame 0,
+the following class differences were observed:
+
+- KITTI Van versus detector CAR
+- KITTI Cyclist versus detector PEDESTRIAN
+
+### Engineering Decision
+
+The evaluation implementation shall preserve original KITTI
+ground-truth classes.
+
+Class-specific neighboring categories and DontCare regions
+shall be handled according to the official KITTI evaluation
+protocol.
+
+No class remapping shall be introduced solely to improve
+reported detection accuracy.
+
+### Restriction
+
+Current TP, FP and FN results are preliminary diagnostics
+and shall not be reported as official KITTI benchmark scores.
