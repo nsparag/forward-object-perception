@@ -37,8 +37,9 @@ def test_track_initialization():
     assert track.missed_frames == 0
 
     # Verify Kalman filter initialization.
+    # Deep SORT state: [cx, cy, aspect_ratio, height, vx, vy, va, vh]
     expected_state = np.array([
-        150.0, 100.0, 100.0, 100.0,
+        150.0, 100.0, 1.0, 100.0,
         0.0, 0.0, 0.0, 0.0,
     ])
 
@@ -58,8 +59,8 @@ def test_track_prediction():
 
     track = Track(track_id=1, detection=detection)
 
-    # Set horizontal velocity to 20 pixels per second.
-    track.kf.x[4] = 20.0
+    # Deep SORT velocity is measured in pixels per frame.
+    track.kf.x[4] = 2.0
 
     # Predict after 0.1 seconds.
     track.predict(dt=0.1)
@@ -330,8 +331,8 @@ def test_track_bounding_box_conversion():
         detection.bbox,
     )
 
-    # Simulate horizontal motion at 20 pixels per second.
-    track.kf.x[4] = 20.0
+    # Move horizontally at 2 pixels per frame.
+    track.kf.x[4] = 2.0
     track.predict(dt=0.1)
 
     # Bounding box should move 2 pixels to the right.

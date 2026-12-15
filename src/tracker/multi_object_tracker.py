@@ -38,6 +38,8 @@ from src.interfaces.tracked_object import TrackState
 from src.tracker.kalman_filter import BoundingBoxKalmanFilter
 from src.tracker.data_association import associate_detections
 from src.interfaces.tracked_object import TrackedObject
+from src.tracker.deep_sort_kalman import DeepSortKalmanFilter
+
 
 class Track:
     """
@@ -60,7 +62,8 @@ class Track:
         self.confidence = detection.confidence
 
         # Each track maintains an independent motion estimator.
-        self.kf = BoundingBoxKalmanFilter(detection.bbox)
+        #self.kf = BoundingBoxKalmanFilter(detection.bbox)
+        self.kf = DeepSortKalmanFilter(detection.bbox)
 
         # New tracks must be confirmed before normal publication.
         self.state = TrackState.TENTATIVE
@@ -89,7 +92,10 @@ class Track:
         """
 
         # Propagate the track's motion state and uncertainty.
-        self.kf.predict(dt)
+        # Deep SORT uses frame-based velocity.
+        # Convert elapsed seconds into nominal KITTI frame intervals.
+        frame_dt = dt * 10.0
+        self.kf.predict(frame_dt)
 
         # Track age counts processed frames, including predictions.
         self.age += 1
@@ -173,51 +179,15 @@ class Track:
         """
 
         return self.missed_frames > max_missed_frames
+
     def get_bbox(self) -> tuple[float, float, float, float]:
-
         """
+        Return the bounding box estimated by the motion model.
 
-        Convert the Kalman state into an image-space bounding box.
-
-
-
-        Returns:
-
-            Bounding box in (xmin, ymin, xmax, ymax) format.
-
-
-
-        Note:
-
-            Width and height are constrained to non-negative values.
-
+        The Track class does not depend on the internal
+        Kalman state representation.
         """
-
-
-
-        cx, cy, w, h = self.kf.x[:4]
-
-
-
-        # Prevent invalid negative dimensions.
-
-        w = max(0.0, w)
-
-        h = max(0.0, h)
-
-
-
-        return (
-
-            float(cx - w / 2.0),
-
-            float(cy - h / 2.0),
-
-            float(cx + w / 2.0),
-
-            float(cy + h / 2.0),
-
-        )
+        return self.kf.get_bbox()
 
 
 
@@ -353,10 +323,10 @@ class MultiObjectTracker:
                 track_boxes,
                 track_classes,
                 detections,
-                self.iou_threshold,
+                iou_threshold=self.iou_threshold,
             )
         )
-
+        
         # Update tracks associated with current detections.
         for track_idx, det_idx in matches:
             track = self.tracks[track_idx]

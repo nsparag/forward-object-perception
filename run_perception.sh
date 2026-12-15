@@ -6,7 +6,7 @@ set -e
 # Leave MAX_FRAMES empty to process the complete sequence.
 
 DATASET_ROOT="/home/paragn2/DataSets/kitti"
-SEQUENCE="0001"
+SEQUENCE="0000"
 MAX_FRAMES=""
 
 CMD=(
