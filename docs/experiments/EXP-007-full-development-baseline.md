@@ -163,3 +163,13 @@ compared against EXP-007.
 ## Status
 
 BASELINE ESTABLISHED
+
+### Baseline Git Revision
+
+Repository: forward-object-perception
+
+Commit:
+72c6240a7bd3a87d455c7007ad3adedbce23a167
+
+This revision identifies the source-code baseline
+associated with EXP-007.
