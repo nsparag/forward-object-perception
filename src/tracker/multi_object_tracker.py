@@ -48,7 +48,7 @@ class Track:
     Each track owns its Kalman filter and lifecycle information.
     """
 
-    def __init__(self, track_id: int, detection: Detection):
+    def __init__(self, track_id: int, detection: Detection, motion_model: str = "Deep SORT Kalman",):
         """
         Initialize a tentative track from a detection.
 
@@ -62,8 +62,19 @@ class Track:
         self.confidence = detection.confidence
 
         # Each track maintains an independent motion estimator.
-        #self.kf = BoundingBoxKalmanFilter(detection.bbox)
-        self.kf = DeepSortKalmanFilter(detection.bbox)
+        # Select the requested Kalman motion model.
+        if motion_model == "Original Kalman":
+            self.kf = BoundingBoxKalmanFilter(detection.bbox)
+
+        elif motion_model == "Deep SORT Kalman":
+            self.kf = DeepSortKalmanFilter(detection.bbox)
+
+        else:
+            raise ValueError(
+                f"Unsupported motion model: {motion_model}"
+            )
+
+        self.motion_model = motion_model
 
         # New tracks must be confirmed before normal publication.
         self.state = TrackState.TENTATIVE
@@ -92,10 +103,14 @@ class Track:
         """
 
         # Propagate the track's motion state and uncertainty.
-        # Deep SORT uses frame-based velocity.
-        # Convert elapsed seconds into nominal KITTI frame intervals.
-        frame_dt = dt * 10.0
-        self.kf.predict(frame_dt)
+        # Original Kalman uses seconds.
+        # Deep SORT Kalman uses nominal frame intervals.
+        if self.motion_model == "Original Kalman":
+            self.kf.predict(dt)
+
+        else:
+            frame_dt = dt * 10.0
+            self.kf.predict(frame_dt)
 
         # Track age counts processed frames, including predictions.
         self.age += 1
@@ -207,6 +222,7 @@ class MultiObjectTracker:
         min_hits: int = 3,
         max_missed_frames: int = 5,
         iou_threshold: float = 0.3,
+        motion_model: str = "Deep SORT Kalman",
     ):
         """
         Initialize the multi-object tracker.
@@ -225,6 +241,19 @@ class MultiObjectTracker:
 
         if not 0.0 <= iou_threshold <= 1.0:
             raise ValueError("iou_threshold must be between 0 and 1")
+
+                # Validate the selected Kalman motion model.
+        supported_models = {
+            "Original Kalman",
+            "Deep SORT Kalman",
+        }
+
+        if motion_model not in supported_models:
+            raise ValueError(
+                f"Unsupported motion model: {motion_model}"
+            )
+
+        self.motion_model = motion_model
 
         self.min_hits = min_hits
         self.max_missed_frames = max_missed_frames
@@ -263,6 +292,7 @@ class MultiObjectTracker:
         track = Track(
             track_id=self.next_track_id,
             detection=detection,
+            motion_model=self.motion_model,
         )
 
         # Register the track with the manager.
