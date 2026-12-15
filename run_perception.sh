@@ -7,7 +7,7 @@ set -e
 
 DATASET_ROOT="/home/paragn2/DataSets/kitti"
 SEQUENCE="0001"
-MAX_FRAMES="5"
+MAX_FRAMES=""
 
 CMD=(
     python -m src.run_perception
