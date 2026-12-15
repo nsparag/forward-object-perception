@@ -173,3 +173,30 @@ Commit:
 
 This revision identifies the source-code baseline
 associated with EXP-007.
+
+### TrackEval Version
+
+Repository: JonathonLuiten/TrackEval
+
+Source Revision:
+12c8791b303e0a0b50f753af204249e622d0281a
+
+### NumPy Compatibility
+
+TrackEval was locally patched for compatibility with:
+
+- NumPy 2.2.6
+- SciPy 1.15.3
+- Python 3.10.12
+
+Compatibility Patch:
+docs/patches/trackeval_numpy_compat.patch
+
+Modified TrackEval Modules:
+
+- trackeval/datasets/kitti_2d_box.py
+- trackeval/metrics/hota.py
+- trackeval/metrics/identity.py
+
+The patch replaces deprecated NumPy type aliases
+without intentionally modifying evaluation algorithms.
