@@ -59,7 +59,11 @@ def run_perception(
         sequence=sequence,
     )
 
-    num_frames = min(max_frames, len(adapter))
+    num_frames = (
+        len(adapter)
+        if max_frames is None
+        else min(max_frames, len(adapter))
+    )
 
     for index in range(num_frames):
         frame = adapter.get_frame(index)
@@ -93,8 +97,20 @@ def run_perception(
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Run FOP-001 perception on KITTI"
+    )
+
+    parser.add_argument("--dataset-root", required=True)
+    parser.add_argument("--sequence", required=True)
+    parser.add_argument("--max-frames", type=int, default=None)
+
+    args = parser.parse_args()
+
     run_perception(
-        dataset_root="/home/paragn2/DataSets/kitti",
-        sequence="0000",
-        max_frames=154,
+        dataset_root=args.dataset_root,
+        sequence=args.sequence,
+        max_frames=args.max_frames,
     )
