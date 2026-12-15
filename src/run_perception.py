@@ -96,5 +96,5 @@ if __name__ == "__main__":
     run_perception(
         dataset_root="/home/paragn2/DataSets/kitti",
         sequence="0000",
-        max_frames=10,
+        max_frames=154,
     )
