@@ -1,0 +1,200 @@
+Error importing BURST due to missing underlying dependency: No module named 'pycocotools'
+
+Eval Config:
+USE_PARALLEL         : False                         
+NUM_PARALLEL_CORES   : 8                             
+BREAK_ON_ERROR       : True                          
+RETURN_ON_ERROR      : False                         
+LOG_ON_ERROR         : /home/paragn2/learning/TrackEval/error_log.txt
+PRINT_RESULTS        : True                          
+PRINT_ONLY_COMBINED  : False                         
+PRINT_CONFIG         : True                          
+TIME_PROGRESS        : True                          
+DISPLAY_LESS_PROGRESS : False                         
+OUTPUT_SUMMARY       : True                          
+OUTPUT_EMPTY_CLASSES : True                          
+OUTPUT_DETAILED      : True                          
+PLOT_CURVES          : False                         
+
+Kitti2DBox Config:
+PRINT_CONFIG         : True                          
+GT_FOLDER            : /home/paragn2/learning/forward-object-perception/results/trackeval_validation/gt
+TRACKERS_FOLDER      : /home/paragn2/learning/forward-object-perception/results/trackeval_validation/trackers
+OUTPUT_FOLDER        : None                          
+TRACKERS_TO_EVAL     : ['fop_baseline']              
+CLASSES_TO_EVAL      : ['car', 'pedestrian']         
+SPLIT_TO_EVAL        : val                           
+INPUT_AS_ZIP         : False                         
+TRACKER_SUB_FOLDER   : data                          
+OUTPUT_SUB_FOLDER    :                               
+TRACKER_DISPLAY_NAMES : None                          
+
+CLEAR Config:
+THRESHOLD            : 0.5                           
+PRINT_CONFIG         : True                          
+
+Identity Config:
+THRESHOLD            : 0.5                           
+PRINT_CONFIG         : True                          
+
+Evaluating 1 tracker(s) on 6 sequence(s) for 2 class(es) on Kitti2DBox dataset using the following metrics: HOTA, CLEAR, Identity, Count
+
+
+Evaluating fop_baseline
+
+    Kitti2DBox.get_raw_seq_data(fop_baseline, 0015)                        0.0372 sec
+    Kitti2DBox.get_preprocessed_seq_data(car)                              0.0737 sec
+    HOTA.eval_sequence()                                                   0.0607 sec
+    CLEAR.eval_sequence()                                                  0.0099 sec
+    Identity.eval_sequence()                                               0.0042 sec
+    Count.eval_sequence()                                                  0.0000 sec
+    Kitti2DBox.get_preprocessed_seq_data(pedestrian)                       0.0496 sec
+    HOTA.eval_sequence()                                                   0.0347 sec
+    CLEAR.eval_sequence()                                                  0.0051 sec
+    Identity.eval_sequence()                                               0.0027 sec
+    Count.eval_sequence()                                                  0.0000 sec
+1 eval_sequence(0015, fop_baseline)                                      0.2793 sec
+    Kitti2DBox.get_raw_seq_data(fop_baseline, 0016)                        0.0360 sec
+    Kitti2DBox.get_preprocessed_seq_data(car)                              0.0382 sec
+    HOTA.eval_sequence()                                                   0.0314 sec
+    CLEAR.eval_sequence()                                                  0.0055 sec
+    Identity.eval_sequence()                                               0.0016 sec
+    Count.eval_sequence()                                                  0.0000 sec
+    Kitti2DBox.get_preprocessed_seq_data(pedestrian)                       0.0430 sec
+    HOTA.eval_sequence()                                                   0.0446 sec
+    CLEAR.eval_sequence()                                                  0.0074 sec
+    Identity.eval_sequence()                                               0.0019 sec
+    Count.eval_sequence()                                                  0.0000 sec
+2 eval_sequence(0016, fop_baseline)                                      0.2108 sec
+    Kitti2DBox.get_raw_seq_data(fop_baseline, 0017)                        0.0173 sec
+    Kitti2DBox.get_preprocessed_seq_data(car)                              0.0150 sec
+    HOTA.eval_sequence()                                                   0.0000 sec
+    CLEAR.eval_sequence()                                                  0.0000 sec
+    Identity.eval_sequence()                                               0.0000 sec
+    Count.eval_sequence()                                                  0.0000 sec
+    Kitti2DBox.get_preprocessed_seq_data(pedestrian)                       0.0260 sec
+    HOTA.eval_sequence()                                                   0.0281 sec
+    CLEAR.eval_sequence()                                                  0.0043 sec
+    Identity.eval_sequence()                                               0.0012 sec
+    Count.eval_sequence()                                                  0.0000 sec
+3 eval_sequence(0017, fop_baseline)                                      0.0929 sec
+    Kitti2DBox.get_raw_seq_data(fop_baseline, 0018)                        0.0264 sec
+    Kitti2DBox.get_preprocessed_seq_data(car)                              0.0677 sec
+    HOTA.eval_sequence()                                                   0.0617 sec
+    CLEAR.eval_sequence()                                                  0.0085 sec
+    Identity.eval_sequence()                                               0.0030 sec
+    Count.eval_sequence()                                                  0.0000 sec
+    Kitti2DBox.get_preprocessed_seq_data(pedestrian)                       0.0294 sec
+    HOTA.eval_sequence()                                                   0.0000 sec
+    CLEAR.eval_sequence()                                                  0.0001 sec
+    Identity.eval_sequence()                                               0.0000 sec
+    Count.eval_sequence()                                                  0.0000 sec
+4 eval_sequence(0018, fop_baseline)                                      0.1981 sec
+    Kitti2DBox.get_raw_seq_data(fop_baseline, 0019)                        0.1319 sec
+    Kitti2DBox.get_preprocessed_seq_data(car)                              0.1499 sec
+    HOTA.eval_sequence()                                                   0.1084 sec
+    CLEAR.eval_sequence()                                                  0.0162 sec
+    Identity.eval_sequence()                                               0.0077 sec
+    Count.eval_sequence()                                                  0.0000 sec
+    Kitti2DBox.get_preprocessed_seq_data(pedestrian)                       0.1920 sec
+    HOTA.eval_sequence()                                                   0.1840 sec
+    CLEAR.eval_sequence()                                                  0.0352 sec
+    Identity.eval_sequence()                                               0.0278 sec
+    Count.eval_sequence()                                                  0.0000 sec
+5 eval_sequence(0019, fop_baseline)                                      0.8573 sec
+    Kitti2DBox.get_raw_seq_data(fop_baseline, 0020)                        0.1897 sec
+    Kitti2DBox.get_preprocessed_seq_data(car)                              0.1629 sec
+    HOTA.eval_sequence()                                                   0.1696 sec
+    CLEAR.eval_sequence()                                                  0.0264 sec
+    Identity.eval_sequence()                                               0.0114 sec
+    Count.eval_sequence()                                                  0.0000 sec
+    Kitti2DBox.get_preprocessed_seq_data(pedestrian)                       0.0740 sec
+    HOTA.eval_sequence()                                                   0.0000 sec
+    CLEAR.eval_sequence()                                                  0.0001 sec
+    Identity.eval_sequence()                                               0.0000 sec
+    Count.eval_sequence()                                                  0.0000 sec
+6 eval_sequence(0020, fop_baseline)                                      0.6364 sec
+
+All sequences for fop_baseline finished in 2.28 seconds
+
+HOTA: fop_baseline-car             HOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+0015                               47.584    47.763    47.57     51.491    66.035    50.87     69.796    73.722    49.436    74.431    65.946    49.085    
+0016                               11.647    15.08     9.1481    18.944    32.254    9.2028    59.409    70.97     13.091    21.872    49.946    10.924    
+0017                               0         0         0         0         0         0         0         100       0         0         100       0         
+0018                               67.212    63.988    71.024    68.141    78.704    74.188    83.53     81.771    69.543    85.665    77.851    66.691    
+0019                               35.184    45.615    27.206    52.657    63.796    27.799    76.979    77.24     37.818    49.108    71.86     35.289    
+0020                               39.189    42.501    36.789    46.782    69.072    39.224    77.366    78.327    41.326    53.137    71.669    38.083    
+COMBINED                           42.613    42.822    43.326    48.017    66.933    45.967    78.818    77.966    45.387    57.615    71.173    41.006    
+
+CLEAR: fop_baseline-car            MOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+0015                               53.819    69.378    54.529    66.252    84.966    33.333    44.444    22.222    33.531    373       190       66        4         3         4         2         9         
+0016                               -11.005   56.697    -10.167   24.282    41.344    0         50        50        -21.52    203       633       288       7         0         2         2         15        
+0017                               0         0         0         0         0         0         0         100       0         0         0         0         0         0         0         0         0         
+0018                               80.278    78.699    81.342    83.961    96.975    33.333    50        16.667    62.394    1026      196       32        13        6         9         3         21        
+0019                               54.579    73.138    55.678    69.109    83.728    33.333    66.667    0         36.015    566       253       110       9         2         4         0         8         
+0020                               49.091    74.482    51.053    59.391    87.689    13.333    58.095    28.571    33.935    2906      1987      408       96        14        61        30        110       
+COMBINED                           48.494    74.098    50.042    60.89     84.878    17.606    56.338    26.056    32.722    5074      3259      904       129       25        80        37        163       
+
+Identity: fop_baseline-car         IDF1      IDR       IDP       IDTP      IDFN      IDFP      
+0015                               65.868    58.615    75.171    330       233       109       
+0016                               11.002    8.7321    14.868    73        763       418       
+0017                               0         0         0         0         0         0         
+0018                               87.281    81.424    94.045    995       227       63        
+0019                               42.676    38.95     47.189    319       500       357       
+0020                               50.688    42.51     62.764    2080      2813      1234      
+COMBINED                           53.064    45.566    63.516    3797      4536      2181      
+
+Count: fop_baseline-car            Dets      GT_Dets   IDs       GT_IDs    
+0015                               439       563       14        9         
+0016                               491       836       19        4         
+0017                               0         0         0         0         
+0018                               1058      1222      36        18        
+0019                               676       819       24        6         
+0020                               3314      4893      180       105       
+COMBINED                           5978      8333      273       142       
+
+HOTA: fop_baseline-pedestrian      HOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+0015                               26.653    32.317    22.137    34.91     65.026    24.483    63.022    75.129    27.771    40.085    65.495    26.253    
+0016                               33.763    40.135    28.705    45.11     62.976    30.81     64.566    75.084    35.919    49.507    67.076    33.207    
+0017                               42.004    45.456    38.946    50.075    63.627    42.398    66.957    73.666    44.129    67.026    65.091    43.628    
+0018                               0         0         0         0         0         0         0         100       0         0         100       0         
+0019                               24.879    32.436    19.374    36.657    57.099    21.079    61.831    72.508    26.555    39.912    61.825    24.676    
+0020                               0         0         0         0         0         0         0         100       0         0         100       0         
+COMBINED                           28.804    35.068    23.973    39.416    59.542    26.035    63.374    73.287    30.655    44.827    63.604    28.512    
+
+CLEAR: fop_baseline-pedestrian     MOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+0015                               31.85     70.884    34.771    44.228    82.383    0         45.455    54.545    18.972    318       401       68        21        0         5         6         31        
+0016                               44.326    71.179    47.72     59.676    83.31     21.053    57.895    21.053    27.127    1178      796       236       67        4         11        4         95        
+0017                               50.779    68.98     52.468    65.584    83.333    11.111    88.889    0         30.435    505       265       101       13        1         8         0         28        
+0018                               0         0         0         0         0         0         0         100       0         0         0         4         0         0         0         0         0         
+0019                               27.852    67.769    31.376    47.787    74.436    3.2258    74.194    22.581    12.449    2807      3067      964       207       2         46        14        270       
+0020                               0         0         0         0         0         0         0         100       0         0         0         0         0         0         0         0         0         
+COMBINED                           33.49     68.938    36.789    51.494    77.787    6.9307    69.307    23.762    17.495    4808      4529      1373      308       7         70        24        424       
+
+Identity: fop_baseline-pedestrian  IDF1      IDR       IDP       IDTP      IDFN      IDFP      
+0015                               38.19     29.346    54.663    211       508       175       
+0016                               45.336    38.906    54.314    768       1206      646       
+0017                               62.5      55.844    70.957    430       340       176       
+0018                               0         0         0         0         0         4         
+0019                               33.053    27.137    42.27     1594      4280      2177      
+0020                               0         0         0         0         0         0         
+COMBINED                           38.703    32.162    48.584    3003      6334      3178      
+
+Count: fop_baseline-pedestrian     Dets      GT_Dets   IDs       GT_IDs    
+0015                               386       719       24        11        
+0016                               1414      1974      58        19        
+0017                               606       770       22        9         
+0018                               4         0         2         0         
+0019                               3771      5874      276       62        
+0020                               0         0         0         0         
+COMBINED                           6181      9337      382       101       
+
+Timing analysis:
+Kitti2DBox.get_raw_seq_data                                            0.4386 sec
+Kitti2DBox.get_preprocessed_seq_data                                   0.9213 sec
+HOTA.eval_sequence                                                     0.7234 sec
+CLEAR.eval_sequence                                                    0.1186 sec
+Identity.eval_sequence                                                 0.0617 sec
+Count.eval_sequence                                                    0.0000 sec
+eval_sequence                                                          2.2746 sec
+Evaluator.evaluate                                                     2.2862 sec
