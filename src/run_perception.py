@@ -49,7 +49,7 @@ def run_perception(
 
     adapter = KittiAdapter(dataset_root, sequence)
     detector = YoloDetector()
-    tracker = MultiObjectTracker()
+    tracker = MultiObjectTracker(iou_threshold=0.5)
 
     # Begin each sequence with a clean tracking state.
     tracker.reset()
