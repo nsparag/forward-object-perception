@@ -22,3 +22,6 @@ bus.jpg
 
 # Generated tracking evaluation results
 results/
+
+# Temporary experiment execution logs
+/*.log
