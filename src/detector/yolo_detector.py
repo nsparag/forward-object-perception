@@ -46,14 +46,22 @@ class YoloDetector:
         2: "CAR",         # COCO car
     }
 
-    def __init__(self, model_path: str = "yolo11n.pt"):
+    def __init__(
+        self,
+        model_path: str = "yolo11n.pt",
+        confidence_threshold: float = 0.25,
+    ):
         """
         Initialize the YOLO detector.
 
         Args:
             model_path: Path to the pretrained YOLO model.
+            confidence_threshold: Minimum detection confidence.
         """
+        if not 0.0 <= confidence_threshold <= 1.0:
+            raise ValueError("confidence_threshold must be between 0 and 1")
         self.model = YOLO(model_path)
+        self.confidence_threshold = confidence_threshold
 
     def detect(self, frame: CameraFrame) -> list[Detection]:
         """
@@ -74,6 +82,7 @@ class YoloDetector:
         results = self.model.predict(
             source=bgr_image,
             device="cpu",
+            conf=self.confidence_threshold,
             verbose=False,
         )
 
