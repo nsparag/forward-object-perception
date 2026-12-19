@@ -14,7 +14,7 @@ cd "$PROJECT_ROOT"
 
 DATASET_ROOT="/home/paragn2/DataSets/kitti"
 
-SEQUENCE="0000"
+SEQUENCE="0001"
 
 CONFIDENCE_THRESHOLD="0.25"
 
@@ -25,7 +25,7 @@ MOTION_MODEL="Deep SORT Kalman"
 #MOTION_MODEL="Original Kalman"
 
 # Empty means complete sequence.
-MAX_FRAMES="10"
+MAX_FRAMES=""
 
 # Automatically run TrackEval after full-sequence processing.
 RUN_EVALUATION=true
