@@ -89,8 +89,10 @@ esac
 # Evaluation Directories
 # ------------------------------------------------------------
 
-EVAL_ROOT="results/trackeval_runs/$MODEL_DIR/$SPLIT"
+# Allow experiments to override the default prediction directory.
+PREDICTION_DIR="${PREDICTION_DIR_OVERRIDE:-$PREDICTION_DIR}"
 
+EVAL_ROOT="${EVAL_ROOT_OVERRIDE:-results/trackeval_runs/$MODEL_DIR/$SPLIT}"
 if [ "$SPLIT" = "single" ]; then
     EVAL_ROOT="$EVAL_ROOT/$SEQUENCE"
 fi

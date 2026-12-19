@@ -34,6 +34,7 @@ def run_perception(
     sequence: str,
     max_frames: int | None = None,
     motion_model: str = "Deep SORT Kalman",
+    confidence_threshold: float = 0.25,
     output_dir: str = "results/tracking",
 ) -> None:
     """
@@ -50,7 +51,7 @@ def run_perception(
     """
 
     adapter = KittiAdapter(dataset_root, sequence)
-    detector = YoloDetector()
+    detector = YoloDetector(confidence_threshold=confidence_threshold)
     tracker = MultiObjectTracker(iou_threshold=0.3,motion_model=motion_model)
 
     # Begin each sequence with a clean tracking state.
@@ -134,6 +135,13 @@ if __name__ == "__main__":
         help="Directory for KITTI tracking output files",
     )
 
+    parser.add_argument(
+        "--confidence-threshold",
+        type=float,
+        default=0.25,
+        help="YOLO detection confidence threshold",
+    )
+
     args = parser.parse_args()
 
     run_perception(
@@ -141,5 +149,6 @@ if __name__ == "__main__":
         sequence=args.sequence,
         max_frames=args.max_frames,
         motion_model=args.motion_model,
+        confidence_threshold=args.confidence_threshold,
         output_dir=args.output_dir,
     )
