@@ -32,7 +32,9 @@ from src.evaluation.kitti_tracking_writer import KittiTrackingWriter
 def run_perception(
     dataset_root: str,
     sequence: str,
-    max_frames: int = 10,
+    max_frames: int | None = None,
+    motion_model: str = "Deep SORT Kalman",
+    output_dir: str = "results/tracking",
 ) -> None:
     """
     Execute forward-object perception on a KITTI sequence.
@@ -49,13 +51,13 @@ def run_perception(
 
     adapter = KittiAdapter(dataset_root, sequence)
     detector = YoloDetector()
-    tracker = MultiObjectTracker()
+    tracker = MultiObjectTracker(iou_threshold=0.3,motion_model=motion_model)
 
     # Begin each sequence with a clean tracking state.
     tracker.reset()
     # Store tracking results for KITTI evaluation.
     writer = KittiTrackingWriter(
-        output_dir="results/tracking",
+        output_dir=output_dir,
         sequence=sequence,
     )
 
@@ -103,9 +105,34 @@ if __name__ == "__main__":
         description="Run FOP-001 perception on KITTI"
     )
 
-    parser.add_argument("--dataset-root", required=True)
-    parser.add_argument("--sequence", required=True)
-    parser.add_argument("--max-frames", type=int, default=None)
+    parser.add_argument(
+        "--dataset-root",
+        required=True,
+    )
+
+    parser.add_argument(
+        "--sequence",
+        required=True,
+    )
+
+    parser.add_argument(
+        "--max-frames",
+        type=int,
+        default=None,
+    )
+
+    # Select the Kalman motion model.
+    parser.add_argument(
+        "--motion-model",
+        choices=["Original Kalman", "Deep SORT Kalman"],
+        default="Deep SORT Kalman",
+    )
+
+    parser.add_argument(
+        "--output-dir",
+        default="results/tracking",
+        help="Directory for KITTI tracking output files",
+    )
 
     args = parser.parse_args()
 
@@ -113,4 +140,6 @@ if __name__ == "__main__":
         dataset_root=args.dataset_root,
         sequence=args.sequence,
         max_frames=args.max_frames,
+        motion_model=args.motion_model,
+        output_dir=args.output_dir,
     )

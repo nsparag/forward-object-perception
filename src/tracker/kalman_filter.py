@@ -165,3 +165,92 @@ class BoundingBoxKalmanFilter:
         A = I - K @ self.H
 
         self.P = A @ self.P @ A.T + K @ self.R @ K.T
+
+    def gating_distance(
+        self,
+        bbox: tuple[float, float, float, float],
+    ) -> float:
+        """
+        Calculate squared Mahalanobis distance between
+        a detection and the predicted Kalman state.
+
+        Args:
+            bbox: Detection bounding box (xmin, ymin, xmax, ymax).
+
+        Returns:
+            Squared Mahalanobis distance.
+
+        Note:
+            Smaller values indicate better statistical
+            agreement with the predicted track state.
+        """
+
+        xmin, ymin, xmax, ymax = bbox
+
+        # Convert detection to Kalman measurement coordinates.
+        z = np.array([
+            (xmin + xmax) / 2.0,
+            (ymin + ymax) / 2.0,
+            xmax - xmin,
+            ymax - ymin,
+        ])
+
+        # Difference between detection and predicted measurement.
+        innovation = z - self.H @ self.x
+
+        # Predicted measurement uncertainty.
+        S = self.H @ self.P @ self.H.T + self.R
+
+        # Squared Mahalanobis distance.
+        distance = innovation @ np.linalg.solve(S, innovation)
+
+        return float(distance)
+
+    def get_innovation(
+        self,
+        bbox: tuple[float, float, float, float],
+    ) -> np.ndarray:
+        """
+        Return the measurement innovation for a detection.
+
+        Innovation = Measurement - Predicted Measurement
+
+        Args:
+            bbox: Detection bounding box (xmin, ymin, xmax, ymax).
+
+        Returns:
+            Innovation vector [dcx, dcy, dw, dh].
+        """
+
+        # Convert bounding box to measurement coordinates.
+        xmin, ymin, xmax, ymax = bbox
+
+        z = np.array([
+            (xmin + xmax) / 2.0,
+            (ymin + ymax) / 2.0,
+            xmax - xmin,
+            ymax - ymin,
+        ])
+
+        # Calculate innovation using the predicted Kalman state.
+        return z - self.H @ self.x
+
+    def get_bbox(self) -> tuple[float, float, float, float]:
+        """
+        Convert the estimated state into a bounding box.
+
+        Returns:
+            Bounding box in (xmin, ymin, xmax, ymax) format.
+        """
+
+        cx, cy, width, height = self.x[:4]
+
+        width = max(0.0, width)
+        height = max(0.0, height)
+
+        return (
+            float(cx - width / 2.0),
+            float(cy - height / 2.0),
+            float(cx + width / 2.0),
+            float(cy + height / 2.0),
+        )

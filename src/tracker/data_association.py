@@ -41,6 +41,8 @@ def associate_detections(
     track_classes: list[str],
     detections: list[Detection],
     iou_threshold: float = 0.3,
+    gating_distances: np.ndarray | None = None,
+    gating_threshold: float = 9.488,
 ) -> tuple[list[tuple[int, int]], list[int], list[int]]:
     """
     Associate predicted tracks with current-frame detections.
@@ -101,9 +103,20 @@ def associate_detections(
                 detection.bbox,
             )
 
-            # Reject associations below the configured threshold.
-            if iou >= iou_threshold:
-                cost_matrix[track_idx, det_idx] = 1.0 - iou
+            # Reject associations with insufficient bounding-box overlap.
+            if iou < iou_threshold:
+                continue
+
+            # Apply Mahalanobis gating when distances are provided.
+            if gating_distances is not None:
+                distance = gating_distances[track_idx, det_idx]
+
+                # Reject statistically inconsistent associations.
+                if not np.isfinite(distance) or distance > gating_threshold:
+                    continue
+
+            # Preserve the original IoU-based assignment cost.
+            cost_matrix[track_idx, det_idx] = 1.0 - iou
 
     # SciPy's assignment solver supports infinite costs,
     # but an entirely infeasible row/column can prevent
